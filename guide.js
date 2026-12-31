@@ -19,7 +19,7 @@ const LINES=[
  story:[['ai','An AI reviewer checks our study site','“ERROR: helpline […] is not working. Its own site says [that the hotline is on pause].”']],
  so:'The phone number in our lesson was out of date. Now every phone, price and link is checked before it goes out.',
  agent:{name:'Hands off',when:'When you could lose something, or something could go out by mistake.',
-  story:[['me','I typed','“do not publish anything except […] profile”'],['ai','','“I need your yes before deleting, because this cannot be undone. […]”']],
+  story:[['me','I typed','“do not publish anything except [the game’s] profile”'],['ai','','“I need your yes before deleting, because this cannot be undone. […]”']],
   so:'The line is a request, not a lock. So copy what you cannot lose first.',
   more:'Claude Code can also <a href="https://code.claude.com/docs/en/permissions">block a folder with a rule</a>, but a script that it runs can still open the folder.'}},
 {n:4,k:'like',name:'Show an example',when:'When the result must look or sound like you.',
@@ -36,7 +36,7 @@ const LINES=[
   story:[['me','I typed','“broskie, they still look broken, continue but yea, check it please and make it to not look buggy”'],['ai','','“When I dragged a window, the glass fell up to 69 pixels behind it. […]”']],
   so:'You do not have to know what is wrong. Say what you see and send it back to look.'}},
 {n:6,k:'crit',name:'Invent three critics',when:'When many people will see it.',
- pic:'img/mia-showall.jpg',picAlt:'Game screen. A speech bubble says: Tap SHOW ALL to see every cat, also the ones you do not have yet. The buttons on the screen are Start, Cats and Towers. There is no SHOW ALL button.',
+ pic:'The screen of our game said: “Tap SHOW ALL to see every cat, also the ones you do not have yet.” Its buttons were Start, Cats and Towers.',
  story:[['ai','Mia, 11, on a phone, skips long text. The AI plays her.','“[…] what is SHOW ALL?”']],
  so:'Our tutorial asked for a button that is not on the screen.'},
 {n:7,k:'rest',name:'Say what is not checked',when:'Almost always. It is one sentence.',
@@ -106,7 +106,7 @@ const TOOLS=[
 {name:'VirusTotal',url:'https://www.virustotal.com',what:'looks up every download',price:'free for non-commercial use',tip:'Never upload your own documents: <a href="https://docs.virustotal.com/docs/how-it-works">others can get them</a>.'},
 {name:'CapCut',url:'https://www.capcut.com',what:'where I finish a video',price:'free, with paid extras',tip:'Ask the AI for clips without titles, so you can add your own.'}];
 const MORE=[
-{name:'MCP servers',url:'https://code.claude.com/docs/en/mcp',what:'connects the AI to one app, like the game editor',price:'free in the game editor',tip:'Search for your app and “MCP server”.'},
+{name:'MCP servers',url:'https://code.claude.com/docs/en/mcp',what:'connects the AI to one app, like our game editor',price:'free in our game editor',tip:'Search for your app and “MCP server”.'},
 {name:'Codex CLI',url:'https://github.com/openai/codex',what:'a second AI: one builds, one reviews',price:'in ChatGPT Plus, $20 a month',tip:'Whoever built it does not review it.'},
 {name:'LM Studio',url:'https://lmstudio.ai',what:'runs <a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF">Qwen4 35B</a> on my own PC, no internet',price:'free',tip:'Look at the size first: my file is 34 GB.'},
 {name:'Blender',url:'https://www.blender.org',what:'3D models, made by scripts',price:'free',tip:'Ask for a script, not for clicks.'},
@@ -125,7 +125,7 @@ const MADE=[
 {img:'img/nmt.jpg',w:1120,h:700,alt:'Home page of NMT Arena in Ukrainian.',name:'NMT Arena',url:'https://nmt-arena.fun',what:'practice for the school-leaving exam'}];
 
 const ABOUT={from:'The lines come from 512 messages I sent to Claude Code in two months.',
- how:'Claude Code read two months of our chats, built this page and wrote the English text. I chose which projects to leave out and sent it back three times: first for advice instead of stories, then for less text, then for a look that is not a template.',
+ how:'Claude Code read two months of our chats, built this page and wrote the English text. I chose which projects to leave out and sent it back three times: first for advice instead of stories, then for less text, then for a look that is not a template. I picked this design out of three and asked for it in 3D. Code draws the house, the Earth and the galaxy in your browser, without ready 3D models or stock pictures.',
  checked:['Invented readers scored the text three times, and it went from about 6 to about 8 out of 10. They also saw that my test praised the lines for something the old posts had done, so the AI ran it again without the lines. Two more got bored at the charts, so most charts are gone.','The wording for a normal chat is new, because I work with an agent. Lines 1, 2, 3 and 7 went through the test, lines 4, 5 and 6 through one or two tries each. The lines for agents are tidy versions of what I type, and I have not tested them in exactly these words.','Not checked: a real phone, and any AI other than Claude.'],
  words:{head:['Words','Typed','Clicked'],rows:[['1 to 3',66,93],['4 to 10',126,18],['11 to 30',124,16],['31 to 99',60,0],['100 and more',9,0]],note:'Clicked means one tap on a next step that the AI had offered. 2 November to 29 December 2026, one PC, 82 chats, 37 days with work. Text I pasted is not counted as typed.'}};
 
@@ -221,7 +221,7 @@ const build=()=>{const l=st.lang,m=st.mode,i=at();B.dataset.mode=m;B.dataset.lan
   own=(task.value===ex[i]?ex[i+4]:task.value.trim())||'{'+T[l].own+'}';add=(three?['all',...on.slice(3)]:on).map(k=>[k,line(k,m,l,hint)]);
   const now=JSON.stringify([l,own,add]);if(now!==drawn){drawn=now;ids=new Set();out.lang=l;out.innerHTML=part(cut(own,blank),'task')+add.map(([k,t])=>part(cut(t,blank),k)).join('')}
   chips();if(mat){$('#matbox').hidden=!under;$('#matl').textContent=`Paste ${under} here`;$('#matn').innerHTML='Leave out names and phone numbers. This page does not send your text anywhere. <button type="button" data-none style="display:block;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px">I have nothing to paste</button>'}
-  $$('[data-line]').forEach(b=>{const k=b.dataset.line,v=on.includes(k);b.disabled=m==='chat'&&ONLY.includes(k);if(b.type==='checkbox')b.checked=v;else b.setAttribute('aria-pressed',v)});
+  $$('button[data-line],input[data-line]').forEach(b=>{const k=b.dataset.line,v=on.includes(k);b.disabled=m==='chat'&&ONLY.includes(k);if(b.type==='checkbox')b.checked=v;else b.setAttribute('aria-pressed',v)});
   for(const a of['mode','lang'])$$(`button[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===st[a]));
   $$('[data-name]').forEach(e=>{e.textContent=nameOf(e.dataset.name,m)});
   $$('[data-text]').forEach(e=>{e.lang=e.dataset.text.startsWith('text')?'en':l;e.innerHTML=marks(textOf(e.dataset.text,m,l))});
