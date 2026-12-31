@@ -11,8 +11,8 @@ if(!gl)return no();
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mx=(a,b,t)=>a+(b-a)*t,m3=(a,b,t)=>a.map((v,i)=>mx(v,b[i],t));
 let house,deep,space;const warm=f=>{gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.viewport(0,0,16,16);f();gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
 // each scene is built and drawn once in advance, so that the trip does not stop at a border
-const need=k=>{try{if(k===1&&!deep&&window.NLDeep){deep=NLDeep(gl,{low});warm(()=>deep.draw(.1,0,16,16,0))}if(k===2&&!space&&window.NLSpace){space=NLSpace(gl,{base:'',low});warm(()=>{for(const p of[.02,.3,.7,.95])space.draw(p,0,16,16,0);space.dive(.8,0,16,16,0)})}}catch(e){console.error(e)}};try{house=NLHouse(gl,{low})}catch(e){console.error(e);return no()}
-setTimeout(()=>need(1),600);setTimeout(()=>need(2),1300);
+const need=(k,w)=>{try{if(k===1){if(!deep&&window.NLDeep)deep=NLDeep(gl,{low});if(w&&deep)warm(()=>deep.draw(.1,0,16,16,0))}else{if(!space&&window.NLSpace)space=NLSpace(gl,{base:'',low});if(w&&space)warm(()=>{for(const p of[.02,.3,.7,.95])space.draw(p,0,16,16,0);space.dive(.8,0,16,16,0)})}}catch(e){console.error(e)}};try{house=NLHouse(gl,{low})}catch(e){console.error(e);return no()}
+setTimeout(()=>need(1),300);setTimeout(()=>need(2),500);setTimeout(()=>need(1,1),2600);setTimeout(()=>need(2,1),3300);
 // ---------------------------------------------------------------- film: soft light around lamps, zoom blur, grain, darker corners
 const VS=`#version 300 es
 const vec2 P[3]=vec2[3](vec2(-1,-1),vec2(3,-1),vec2(-1,3));out vec2 u;void main(){u=P[gl_VertexID]*.5+.5;gl_Position=vec4(P[gl_VertexID],0.,1.);}`;
@@ -73,11 +73,11 @@ function frame(now){if(!run)return;requestAnimationFrame(frame);if(!vis||!S.leng
  const goal=scrollY,prev=cur;cur+=(goal-cur)*(calm?1:1-Math.exp(-dt*7));if(Math.abs(goal-cur)<.4)cur=goal;const sp=(cur-prev)/Math.max(dt,.004)/innerHeight;vel+=(sp-vel)*(1-Math.exp(-dt*9));
  if(calm&&!dirty&&cur===prev)return;const moving=Math.abs(cur-prev)>.3;if(!moving&&now-lastDraw<1/34)return;// calm water: 30 pictures a second are enough for snow
  const gap=now-lastDraw;lastDraw=now;dirty=false;draw(time,dt);
- if(moving&&gap<.2){acc+=gap;if(++cnt>=24){const a=acc/cnt;cnt=0;acc=0;if(a>.0235&&q>.5){q=Math.max(.5,q*.84);size()}else if(a<.0125&&q<1){q=Math.min(1,q*1.1);size()}}}}
+ if(moving&&gap<1.5){acc+=gap;if(++cnt>=24||acc>1){const a=acc/cnt;cnt=0;acc=0;if(a>.0235&&q>.5){q=Math.max(.5,q*.84);size()}else if(a<.0125&&q<1){q=Math.min(1,q*1.1);size()}}}}
 const T1=document.querySelector('#top .tx');
 function draw(time,dt){const[id,p,f]=where(cur),s=shot(id,p,f,time,dt);if(T1)T1.style.opacity=id==='top'?(1-sm(wide?.45:.22,wide?.8:.5,p)).toFixed(3):'0';window.NLwhere={id,p};
  gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.viewport(0,0,W,HH);gl.disable(gl.SCISSOR_TEST);
- let c=[.5,.5],bloom=1,z=0,gain=1,hot=0;if(s.m===1){gain=mx(wide?1.35:1.75,1,sm(.45,.72,s.p));hot=sm(.80,.95,s.p)}if(s.m===2)hot=1-sm(.10,.24,s.p);if(root.dataset.scene!==id)root.dataset.scene=id;
+ let c=[.5,.5],bloom=1,z=0,gain=1,hot=0;if(s.m===1){gain=mx(wide?1.35:1.75,1,sm(.45,.72,s.p));hot=sm(.80,.95,s.p)}if(s.m===2)hot=1-sm(.10,.24,s.p);if(root.dataset.scene!==id)root.dataset.scene=id;root.classList.toggle('hot',hot>.35);
  if(s.m===0){house.draw({...s.v,open:s.open,sign:s.sign,lit:Lit,fogk:s.fogk},time,W,HH);c=[.5+s.v.cx*.5,.5+s.v.cy*.5];z=id==='frame'||id==='home'?cl(vel*.03,-.06,.06):id==='floors'?0:cl(vel*.02,-.05,.05)}
  else{gl.disable(gl.CULL_FACE);need(s.m===1?1:2);gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.viewport(0,0,W,HH);if(s.m===1&&deep)deep.draw(s.p,time,W,HH,s.cx);else if(s.m===2&&space)space.draw(s.p,time,W,HH,s.cx);else if(s.m===3&&space)space.dive(s.p,time,W,HH,s.cx);else{gl.clearColor(.05,.05,.06,1);gl.clear(gl.COLOR_BUFFER_BIT)}c=[.5+s.cx*.5,.5];bloom=s.m===1?.7:.55;z=cl(vel*(s.m===3?.09:.045),-.12,.12)}
  if(calm)z=0;
@@ -88,6 +88,6 @@ function draw(time,dt){const[id,p,f]=where(cur),s=shot(id,p,f,time,dt);if(T1)T1.
 function fit(){wide=innerWidth>=900;size();asp=W/HH;measure();dirty=true}
 addEventListener('resize',fit);document.addEventListener('visibilitychange',()=>{vis=!document.hidden;last=performance.now()/1000;cnt=0;acc=0});document.addEventListener('nl',()=>{dirty=true});addEventListener('scroll',()=>{dirty=true},{passive:true});
 if(window.ResizeObserver)new ResizeObserver(()=>{measure();dirty=true}).observe(document.body);addEventListener('load',fit);document.fonts&&document.fonts.ready.then(fit);
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();run=false;no()});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();run=false;no()});cv.addEventListener('webglcontextrestored',()=>location.reload());
 Lit.fill(.9);fit();window.NLcam={at:(y,t=8)=>{cur=y;vel=0;measure();for(let i=0;i<40;i++)lights(.1);draw(t,.1);draw(t,.1)},info:()=>({W,H:HH,q,boxes:house.count,low})};requestAnimationFrame(frame);
 })();

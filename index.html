@@ -171,17 +171,21 @@ details[open]{padding-bottom:.8rem}
  table.stk thead{display:none}.stk tr{display:grid;padding-block:.6rem;border-bottom:1px solid var(--ln)}.stk td{border:0;padding:.1rem 0}.stk td:first-child{font-weight:600}.stk td[data-l]::before{content:attr(data-l) ": ";color:var(--t2)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* warm shade at the core, a dark strip under the lift button on phones, floors for agents are short in chat mode */
-[data-scene=core] #shade,[data-scene=mantle] #shade{background:linear-gradient(90deg,rgba(34,13,4,.9),rgba(48,18,5,0) 64%)}
+.hot #shade,[data-scene=mantle] #shade{background:linear-gradient(90deg,rgba(34,13,4,.9),rgba(48,18,5,0) 64%)}
 body[data-mode=chat] .fl[data-line=end],body[data-mode=chat] .fl[data-line=perm]{min-height:84svh}
 body[data-mode=chat] .fl[data-line=end] :is(.sheet,.row,details,[data-so],[data-when]),body[data-mode=chat] .fl[data-line=perm] :is(.sheet,.row,details,[data-so],[data-when]){display:none}
-@media (max-width:899.98px){[data-scene=core] #shade,[data-scene=mantle] #shade{background:linear-gradient(180deg,rgba(40,15,4,0) 25%,rgba(34,13,4,.9) 60%)}
+@media (max-width:899.98px){.hot #shade,[data-scene=mantle] #shade{background:linear-gradient(180deg,rgba(40,15,4,0) 25%,rgba(34,13,4,.9) 60%)}
 [data-scene=ground] #shade,[data-scene=rock] #shade{background:linear-gradient(180deg,rgba(12,13,16,0) 30%,rgba(12,13,16,.74) 66%)}
 body::after{content:"";position:fixed;inset:0 0 auto;height:74px;background:linear-gradient(180deg,rgba(12,13,16,.94) 45%,rgba(12,13,16,0));z-index:4;pointer-events:none}
 [data-scene=top] body::after{display:none}}
+html{scroll-padding-bottom:120px}
+@media (max-width:899.98px){[data-scene=top] #shade{background:linear-gradient(180deg,rgba(12,13,16,0) 20%,rgba(12,13,16,.9) 54%)}}
+@media (max-height:480px){h1{font-size:min(15.2vw,14svh)}}
 </style>
 </head>
 <body data-mode="chat" data-lang="en">
 <canvas id="gl" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div>
+<nav id="lift" aria-label="Floors of this page"><button type="button" id="led" aria-expanded="false" aria-controls="stops"><span class="sr">You are here: </span><b id="now">Roof</b></button><ol id="stops"></ol></nav>
 <main>
 <section id="top" aria-labelledby="t"><div class="tx">
   <h1 id="t">Nine lines that make AI finish the job</h1>
@@ -200,6 +204,7 @@ body::after{content:"";position:fixed;inset:0 0 auto;height:74px;background:line
 </div></section>
 
 <section id="floors" aria-label="Nine floors, nine lines" style="padding-inline:0"></section>
+<noscript><div class="tx" style="padding:0 20px 40px"><p>The buttons on this page need JavaScript. Here are the nine lines without it:</p><ol><li><b>Look first.</b> First read what I paste below. Say in short what you understood, and only then write.</li><li><b>Ask me with options.</b> If something is unclear, ask me before you start. Number the questions, give each 2 to 4 answers (a, b, c) and put the one you recommend first.</li><li><b>Do not make things up.</b> Do not make up facts, names or numbers. If you do not know something, say so.</li><li><b>Show an example.</b> Write it in the style of three old posts I paste below. First write down in five rules what makes that style.</li><li><b>Read it as the reader.</b> When the text is ready, read it as the person who will get it. Fix what is unclear or untrue before you show it to me.</li><li><b>Invent three critics.</b> Then look at it as three people: a newcomer, a busy client and a skeptic. Each names only what would stop them. After that, show me the fixed version.</li><li><b>Say what is not checked.</b> After the answer, say in short what you assumed and what I should check.</li><li><b>All permissions at once.</b> List everything you will need my yes for, each with the answer you suggest, and tell me which permission mode to switch on. I will answer once, and then you work without waiting for me.</li><li><b>Work to the end.</b> After each finished part save your work and write in progress.md what is done and what is next. If a part needs me, write it there and go on with the rest.</li></ol></div></noscript>
 
 <section id="ground" class="long" aria-labelledby="h-ground"><div class="tx">
   <h2 id="h-ground">Can you find the mistake?</h2>
@@ -208,7 +213,8 @@ body::after{content:"";position:fixed;inset:0 0 auto;height:74px;background:line
   <h3>What it wrote</h3>
   <p id="lead"></p>
   <div id="game"></div>
-  <p id="tell" aria-live="polite">Tap a sentence, or <button type="button" class="ul" id="show">show me</button></p>
+  <p id="tell" aria-live="polite">Tap a sentence.</p>
+  <p><button type="button" class="ul" id="show">Show me the mistake</button></p>
   <p class="cap" id="g-note"></p>
   <div><details id="d-lines"><summary>The same task with four lines</summary><div id="g-lines"></div></details>
   <details id="d-bare"><summary>The same task in one sentence</summary><div id="g-bare"></div></details>
@@ -275,7 +281,7 @@ body::after{content:"";position:fixed;inset:0 0 auto;height:74px;background:line
 </div></section>
 </main>
 
-<nav id="lift" aria-label="Floors of this page"><button type="button" id="led" aria-expanded="false" aria-controls="stops"><span class="sr">You are here: </span><b id="now">Roof</b></button><ol id="stops"></ol></nav>
+
 
 <script src="guide.js"></script>
 <script>

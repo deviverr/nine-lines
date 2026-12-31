@@ -164,10 +164,14 @@ window.NLSpace = function (gl, opts) {
   function prog(v, f, name) {
     var p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, v), b = sh(gl.FRAGMENT_SHADER, f);
     gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('NLSpace ' + name, gl.getShaderInfoLog(a), gl.getShaderInfoLog(b), gl.getProgramInfoLog(p));
-    var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
-    for (var i = 0; i < n; i++) { var nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
-    return { p: p, u: u };
+    var u = null; // asked for only at the first picture: until then the driver compiles in the background and the page does not stop
+    return { p: p, get u() {
+      if (u) return u; u = {};
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('NLSpace ' + name, gl.getShaderInfoLog(a), gl.getShaderInfoLog(b), gl.getProgramInfoLog(p));
+      var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
+      for (var i = 0; i < n; i++) { var nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+      return u;
+    } };
   }
   var P1 = prog(FSV, PLANET, 'planet'), P2 = prog(FSV, GAL, 'galaxy'), P3 = prog(STV, PTF, 'stars'), P4 = prog(GPV, PTF, 'galaxy stars');
 
