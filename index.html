@@ -170,6 +170,14 @@ details[open]{padding-bottom:.8rem}
 @media(max-width:599px){.made{gap:1.3rem 1rem}.made .nm{font-size:1.375rem}.sheet{padding:1rem 1.05rem}.no{width:3.25rem;height:3.25rem;font-size:2.25rem}
  table.stk thead{display:none}.stk tr{display:grid;padding-block:.6rem;border-bottom:1px solid var(--ln)}.stk td{border:0;padding:.1rem 0}.stk td:first-child{font-weight:600}.stk td[data-l]::before{content:attr(data-l) ": ";color:var(--t2)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* warm shade at the core, a dark strip under the lift button on phones, floors for agents are short in chat mode */
+[data-scene=core] #shade,[data-scene=mantle] #shade{background:linear-gradient(90deg,rgba(34,13,4,.9),rgba(48,18,5,0) 64%)}
+body[data-mode=chat] .fl[data-line=end],body[data-mode=chat] .fl[data-line=perm]{min-height:84svh}
+body[data-mode=chat] .fl[data-line=end] :is(.sheet,.row,details,[data-so],[data-when]),body[data-mode=chat] .fl[data-line=perm] :is(.sheet,.row,details,[data-so],[data-when]){display:none}
+@media (max-width:899.98px){[data-scene=core] #shade,[data-scene=mantle] #shade{background:linear-gradient(180deg,rgba(40,15,4,0) 25%,rgba(34,13,4,.9) 60%)}
+[data-scene=ground] #shade,[data-scene=rock] #shade{background:linear-gradient(180deg,rgba(12,13,16,0) 30%,rgba(12,13,16,.74) 66%)}
+body::after{content:"";position:fixed;inset:0 0 auto;height:74px;background:linear-gradient(180deg,rgba(12,13,16,.94) 45%,rgba(12,13,16,0));z-index:4;pointer-events:none}
+[data-scene=top] body::after{display:none}}
 </style>
 </head>
 <body data-mode="chat" data-lang="en">
@@ -282,7 +290,7 @@ $$('.lang').forEach(e=>{e.innerHTML='<div class="opt" role="group" aria-label="L
 
 // ---------------------------------------------------------------- nine flats, from floor 9 down to floor 1
 const ORDER=[...Q.LINES].reverse();
-$('#floors').innerHTML=ORDER.map(x=>`<article class="fl" data-line="${x.k}" id="floor${x.n}" aria-labelledby="n-${x.k}" style="padding-inline:var(--x)"><div class="tx"><h3><span class="no"><span class="sr">Floor </span>${x.n}</span><span id="n-${x.k}" data-name="${x.k}"></span></h3><p data-when="${x.k}"></p><div class="sheet"><p class="ln" data-text="line:${x.k}"></p></div><div class="row"><button type="button" class="bt" data-copy="line:${x.k}">Copy this line</button><button type="button" class="sw" data-sw="${x.k}"><i></i><span>In my prompt</span><em aria-hidden="true"></em></button></div>${x.only?'<p class="cap ch">This line is only for an agent.</p>':''}<p class="so" data-so="${x.k}"></p><details><summary>What happened</summary><div data-story="${x.k}"></div></details></div></article>`).join('');
+$('#floors').innerHTML=ORDER.map(x=>`<article class="fl" data-line="${x.k}" id="floor${x.n}" aria-labelledby="n-${x.k}" style="padding-inline:var(--x)"><div class="tx"><h3><span class="no"><span class="sr">Floor </span>${x.n}</span><span id="n-${x.k}" data-name="${x.k}"></span></h3><p data-when="${x.k}"></p><div class="sheet"><p class="ln" data-text="line:${x.k}"></p></div><div class="row"><button type="button" class="bt" data-copy="line:${x.k}">Copy this line</button><button type="button" class="sw" data-sw="${x.k}"><i></i><span>In my prompt</span><em aria-hidden="true"></em></button></div>${x.only?'<p class="ch">This floor is only for agents: AI that opens files and runs programs on your computer. <button type="button" class="ul" data-mode="agent">Show it</button></p>':''}<p class="so" data-so="${x.k}"></p><details><summary>What happened</summary><div data-story="${x.k}"></div></details></div></article>`).join('');
 const said=([w,n,t])=>`<p class="said"><b>${E(n||(w==='me'?'I typed':'The AI answered'))}</b>${E(t)}</p>`;
 const story=(v,m)=>{let h='';
  if(v.intro)h+=`<p>${E(v.intro)}</p>`;if(v.cut)h+=`<ul class="cut said">${v.cut.map(([a,b])=>`<li><s>${E(a)}</s>${E(b)}</li>`).join('')}</ul>`;if(v.small)h+=`<p class="cap said">${E(v.small)}</p>`;

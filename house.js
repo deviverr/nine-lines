@@ -111,7 +111,7 @@ const N=D.length/16;
 const V=`#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 iC;layout(location=3)in vec4 iS;layout(location=4)in vec4 iK;layout(location=5)in vec4 iM;
 uniform mat4 uVP;uniform vec4 uOpen;out vec3 vW,vN,vO,vL;flat out vec4 vK,vM;flat out vec3 vS;
-void main(){vec3 p=aP*iS.xyz,n=aN;vL=aP;vS=iS.xyz;float c=cos(iC.w),s=sin(iC.w);mat2 a=mat2(c,s,-s,c);p.xy=a*p.xy;n.xy=a*n.xy;c=cos(iS.w);s=sin(iS.w);a=mat2(c,-s,s,c);p.xz=a*p.xz;n.xz=a*n.xz;p+=iC.xyz;vO=p;
+void main(){vec3 p=aP*iS.xyz,n=aN;vL=aP;vS=iS.xyz;if(iM.x>.5&&iM.x<1.5)p*=1.-smoothstep(iM.z*.55,iM.z*.55+.42,uOpen.w);float c=cos(iC.w),s=sin(iC.w);mat2 a=mat2(c,s,-s,c);p.xy=a*p.xy;n.xy=a*n.xy;c=cos(iS.w);s=sin(iS.w);a=mat2(c,-s,s,c);p.xz=a*p.xz;n.xz=a*n.xz;p+=iC.xyz;vO=p;
 float t=iM.x,f=iM.y;if(t>.5){float k=clamp(uOpen.x*1.7-(9.-f)*.08,0.,1.);k=k*k*(3.-2.*k);p.y+=max(f-1.,0.)*uOpen.y;if(t<1.5)p.z+=k*7.+uOpen.w*26.;else if(t>2.5&&t<3.5)p.x+=sign(iC.x)*k*3.6;else if(t>3.5&&t<4.5)p.y+=k*2.6;else if(t>4.5)p.z-=k*3.;}
 vW=p;vN=n;vK=iK;vM=iM;gl_Position=uVP*vec4(p,1.);}`;
 const F=`#version 300 es
@@ -122,7 +122,6 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i)
 const vec3 WARM=vec3(1.,.62,.28);
 float lit(float f,float r){int i=int(f+.5);float a=uLit[i];if(r>3.5)return a;float h=h1(vec2(f*3.1+.7,r*1.7+.3));return a*step(.3,h)+(1.-a)*step(.86,h)*.8;}
 void main(){vec3 N=normalize(vN),V=vW-uEye;float dist=length(V);V/=dist;float m=vK.w,part=vM.x,fl=vM.y,seed=vM.z,room=vM.w;vec3 al=vK.rgb;vec3 e=vec3(0);
-if(part>.5&&part<1.5&&uOpen.w>0.){if(h1(floor(gl_FragCoord.xy*.5)+seed)<uOpen.w*1.05)discard;}
 vec2 q=abs(N.y)>.5?vW.xz:abs(N.x)>.5?vO.zy:vO.xy;
 if(m<.5){al*=.9+.2*vn(q*3.);}
 else if(m<1.5){float n=vn(q*.6+seed*9.)*.6+vn(q*7.)*.4;al*=.78+.4*n;al*=.93+.12*h1(floor(q*22.));vec2 b=vS.xy*(1.-abs(vL.xy));if(abs(N.x)>.5)b=vS.zy*(1.-abs(vL.zy));if(abs(N.y)<.5){float s=min(b.x,b.y);al*=mix(.42,1.,smoothstep(.015,.07,s));al*=mix(.8,1.,smoothstep(0.,.5,b.y+vn(q*vec2(9.,.7))*.4));}}
